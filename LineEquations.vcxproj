@@ -144,9 +144,8 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="frac.c" />
-    <ClCompile Include="frac_tests.c" />
     <ClCompile Include="gcf.c" />
-    <ClCompile Include="main.cpp" />
+    <ClCompile Include="main.c" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="frac.h" />
