@@ -1,0 +1,8 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="LineEquations.vcxproj" Id="b9e75f29-78ea-400c-b93e-d837d1d350ab" />
+  <Project Path="tests\LineEquations.Tests.vcxproj" Id="2f2cdb05-82e4-4381-9af7-7084a091ed83" />
+</Solution>
