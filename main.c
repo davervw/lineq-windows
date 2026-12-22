@@ -28,7 +28,7 @@ int main(void)
 	printf("%s + %s = %s\n", fraction_a_display, fraction_b_display, fraction_sum_display);
 
 	const char* line_text[] = {
-		"x-y=1",
+		"2x+3y=10",
 		"y=(-2/3)x+10/3",
 		"(y-2)=(-2/3)(x-2)",
 		"(2,2) -2/3",
