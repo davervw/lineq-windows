@@ -62,11 +62,13 @@ static int parse_line_standard_form(const char* input, struct line* line)       
 	if (!parse_symbol(&input, 'x'))
 		return 0;
 	parse_whitespace(&input);
-	if (!parse_symbol(&input, '+'))
+	short sign;
+	if (!parse_plus_or_minus(&input, &sign))
 		return 0;
 	parse_whitespace(&input);
 	if (!parse_value(&input, &line->b, 1))
 		return 0;
+	line->b.n *= sign;
 	if (!parse_symbol(&input, 'y'))
 		return 0;
 	parse_whitespace(&input);
@@ -306,7 +308,7 @@ static int parse_short(const char** input, short* value)						    // consumes po
 	short s = +1;
 	if (input == NULL || *input == NULL || **input == 0 || !(**input == '-' || (**input >= '0' && **input <= '9')))
 		return 0;
-	if (**input == '-')
+	if (**input == '-' && ((*input)[1] >= '0' && (*input)[1] <= '9'))
 	{
 		s = -1;
 		++(*input);
@@ -330,11 +332,23 @@ static int parse_value(const char** input, struct frac* value, int is_multiplier
 {
 	if (input == NULL || *input == NULL || **input == 0)
 		return 0;
+	const char* save_input = *input;
 	int saw_paren = (**input == '(');
 	if (saw_paren)
 		++(*input);
 	if (!parse_short(input, &value->n))
-		return 0;
+	{
+		if (!is_multiplier)
+			return 0;
+		*value = (struct frac) { 1, 1 }; // default to 1 if no value is specified
+		*input = save_input;
+		if (**input == '-')
+		{
+			value->n = -1;
+			++(*input);
+		}
+		return 1;
+	}
 	value->d = 1;
 	if (**input == '/')
 	{
