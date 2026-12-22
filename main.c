@@ -3,6 +3,7 @@
 #include "frac.h"
 #include "gcf.h"
 #include "linefns.h"
+#include "plot_console.h"
 
 int main(void)
 {
@@ -45,6 +46,9 @@ int main(void)
 		}
 		printf("Parsed line: %s point: (%s, %s) slope: %s\n", line_text[i], frac_to_string(line.point.x), frac_to_string(line.point.y), frac_to_string(line.slope));
 	}
+
+	struct line line = parse_line(line_text[0]);
+	plot_line(line);
 
 	return 0;
 }

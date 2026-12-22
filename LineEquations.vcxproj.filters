@@ -27,6 +27,9 @@
     <ClCompile Include="linefns.c">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="plot_console.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="gcf.h">
@@ -36,6 +39,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="linefns.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="plot_console.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>
