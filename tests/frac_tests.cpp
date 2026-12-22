@@ -1,6 +1,8 @@
 #include <CppUnitTest.h>
 
 #include <cstring>
+#include <limits.h>
+#include <string>
 
 #include "frac.h"
 #include "gcf.h"
@@ -91,12 +93,15 @@ namespace LineEquationsTests
 		TEST_METHOD(FromStringRejectsInvalidInputWithoutChangingOutput)
 		{
 			struct frac result = {3, 4};
+			std::string aboveShortMax = std::to_string((long)SHRT_MAX + 1) + "/1";
+			std::string belowShortMin = std::to_string((long)SHRT_MIN - 1) + "/1";
 
 			Assert::AreEqual(0, frac_from_string("3/0", &result));
 			Assert::AreEqual((short)3, result.n);
 			Assert::AreEqual((short)4, result.d);
 			Assert::AreEqual(0, frac_from_string("3/4tail", &result));
-			Assert::AreEqual(0, frac_from_string("32768/1", &result));
+			Assert::AreEqual(0, frac_from_string(aboveShortMax.c_str(), &result));
+			Assert::AreEqual(0, frac_from_string(belowShortMin.c_str(), &result));
 			Assert::AreEqual(0, frac_from_string("not a fraction", &result));
 		}
 

@@ -105,7 +105,7 @@ extern int frac_from_string(const char* text, struct frac* result)
 	return 1;
 }
 
-static char return_buffers[4][20]; // multiple buffers for multiple simultaneous outputs (reused!!!), and more than enough room for "-32768/32767"
+static char return_buffers[4][20]; // multiple buffers for multiple simultaneous outputs (reused!!!), and more than enough room for signed short bounds
 static int return_buffer_index = -1;
 
 extern const char* frac_to_string(struct frac a)

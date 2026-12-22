@@ -1,4 +1,5 @@
 #include "linefns.h"
+#include <limits.h>
 #include <stdlib.h>
 #include <memory.h>
 
@@ -316,9 +317,9 @@ static int parse_short(const char** input, short* value)						    // consumes po
 	{
 		n = n * 10 + (**input - '0');
 		++(*input);
-		if (s == -1 && n > 32768)
+		if (s == -1 && n > -(long)SHRT_MIN)
 			return 0;
-		if (s == 1 && n > 32767)
+		if (s == 1 && n > SHRT_MAX)
 			return 0;
 	}
 	*value = (short)(n * s);
