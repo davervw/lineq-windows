@@ -1,0 +1,149 @@
+#include <CppUnitTest.h>
+
+#include "linefns.h"
+
+using namespace Microsoft::VisualStudio::CppUnitTestFramework;
+
+namespace LineEquationsTests
+{
+	static void AssertFrac(short expectedNumerator, short expectedDenominator, const struct frac& actual)
+	{
+		Assert::AreEqual(expectedNumerator, actual.n);
+		Assert::AreEqual(expectedDenominator, actual.d);
+	}
+
+	static void AssertPoint(short expectedXNumerator, short expectedXDenominator,
+		short expectedYNumerator, short expectedYDenominator, const struct point& actual)
+	{
+		AssertFrac(expectedXNumerator, expectedXDenominator, actual.x);
+		AssertFrac(expectedYNumerator, expectedYDenominator, actual.y);
+	}
+
+	TEST_CLASS(LineFunctionTests)
+	{
+	public:
+		TEST_METHOD(ParseLineRejectsMissingInput)
+		{
+			struct line nullResult = parse_line(NULL);
+			struct line emptyResult = parse_line("");
+
+			Assert::AreEqual((int)LINE_TYPE_NONE, (int)nullResult.type);
+			Assert::AreEqual((int)LINE_TYPE_NONE, (int)emptyResult.type);
+		}
+
+		TEST_METHOD(ParseLineRejectsMalformedInput)
+		{
+			Assert::AreEqual((int)LINE_TYPE_NONE, (int)parse_line("not a line").type);
+			Assert::AreEqual((int)LINE_TYPE_NONE, (int)parse_line("2x + y").type);
+			Assert::AreEqual((int)LINE_TYPE_NONE, (int)parse_line("2x + 3y = 4 trailing").type);
+			Assert::AreEqual((int)LINE_TYPE_NONE, (int)parse_line("y = 2x / 3").type);
+			Assert::AreEqual((int)LINE_TYPE_NONE, (int)parse_line("(1, 2) (3, 4) trailing").type);
+		}
+
+		TEST_METHOD(ParseLineStandardForm)
+		{
+			struct line result = parse_line(" 2x + 3y = 7 ");
+
+			Assert::AreEqual((int)LINE_TYPE_STANDARD_FORM, (int)result.type);
+			AssertFrac(2, 1, result.a);
+			AssertFrac(3, 1, result.b);
+			AssertFrac(7, 1, result.c);
+		}
+
+		TEST_METHOD(ParseLineStandardFormWithNegativeAndFractionalValues)
+		{
+			struct line result = parse_line("-2/3x + 1/2y = 5");
+
+			Assert::AreEqual((int)LINE_TYPE_STANDARD_FORM, (int)result.type);
+			AssertFrac(-2, 3, result.a);
+			AssertFrac(1, 2, result.b);
+			AssertFrac(5, 1, result.c);
+		}
+
+		TEST_METHOD(ParseLineRejectsStandardFormWithZeroDenominator)
+		{
+			Assert::AreEqual((int)LINE_TYPE_NONE, (int)parse_line("2/0x + 3y = 7").type);
+			Assert::AreEqual((int)LINE_TYPE_NONE, (int)parse_line("2x + 3/0y = 7").type);
+		}
+
+		TEST_METHOD(ParseLineSlopeInterceptForm)
+		{
+			struct line result = parse_line(" y = 3/2x - 4/5 ");
+
+			Assert::AreEqual((int)LINE_TYPE_SLOPE_INTERCEPT_FORM, (int)result.type);
+			AssertFrac(3, 2, result.slope);
+			AssertFrac(-4, 5, result.y_intercept);
+		}
+
+		TEST_METHOD(ParseLineSlopeInterceptFormWithPositiveIntercept)
+		{
+			struct line result = parse_line("y=2x+7");
+
+			Assert::AreEqual((int)LINE_TYPE_SLOPE_INTERCEPT_FORM, (int)result.type);
+			AssertFrac(2, 1, result.slope);
+			AssertFrac(7, 1, result.y_intercept);
+		}
+
+		TEST_METHOD(ParseLinePointSlopeForm)
+		{
+			struct line result = parse_line("y - 2/3 = -3/4(x + 5/2)");
+
+			Assert::AreEqual((int)LINE_TYPE_POINT_SLOPE_FORM, (int)result.type);
+			AssertPoint(-5, 2, 2, 3, result.point);
+			AssertFrac(-3, 4, result.slope);
+		}
+
+		TEST_METHOD(ParseLinePointSlopeFormWithMinusPoint)
+		{
+			struct line result = parse_line(" y + 4 = 2(x - 3) ");
+
+			Assert::AreEqual((int)LINE_TYPE_POINT_SLOPE_FORM, (int)result.type);
+			AssertPoint(3, 1, -4, 1, result.point);
+			AssertFrac(2, 1, result.slope);
+		}
+
+		TEST_METHOD(ParseLinePointAndSlope)
+		{
+			struct line commaResult = parse_line("(1/2, -3), 2/5");
+			struct line whitespaceResult = parse_line(" (1/2, -3) 2/5 ");
+
+			Assert::AreEqual((int)LINE_TYPE_POINT_AND_SLOPE, (int)commaResult.type);
+			AssertPoint(1, 2, -3, 1, commaResult.point);
+			AssertFrac(2, 5, commaResult.slope);
+
+			Assert::AreEqual((int)LINE_TYPE_POINT_AND_SLOPE, (int)whitespaceResult.type);
+			AssertPoint(1, 2, -3, 1, whitespaceResult.point);
+			AssertFrac(2, 5, whitespaceResult.slope);
+		}
+
+		TEST_METHOD(ParseLineTwoPoints)
+		{
+			struct line commaResult = parse_line("(1, 2), (4, 6)");
+			struct line whitespaceResult = parse_line(" (1/2, -3) (-1/4, 5/2) ");
+
+			Assert::AreEqual((int)LINE_TYPE_TWO_POINTS, (int)commaResult.type);
+			AssertPoint(1, 1, 2, 1, commaResult.point);
+			AssertPoint(4, 1, 6, 1, commaResult.point2);
+
+			Assert::AreEqual((int)LINE_TYPE_TWO_POINTS, (int)whitespaceResult.type);
+			AssertPoint(1, 2, -3, 1, whitespaceResult.point);
+			AssertPoint(-1, 4, 5, 2, whitespaceResult.point2);
+		}
+
+		TEST_METHOD(ParseLinePoint)
+		{
+			struct line result = parse_line(" (-3/4, 5/2) ");
+
+			Assert::AreEqual((int)LINE_TYPE_POINT, (int)result.type);
+			AssertPoint(-3, 4, 5, 2, result.point);
+		}
+
+		TEST_METHOD(ParseLineRejectsInvalidPoints)
+		{
+			Assert::AreEqual((int)LINE_TYPE_NONE, (int)parse_line("(1,)").type);
+			Assert::AreEqual((int)LINE_TYPE_NONE, (int)parse_line("(1 2)").type);
+			Assert::AreEqual((int)LINE_TYPE_NONE, (int)parse_line("(1, 2/0)").type);
+			Assert::AreEqual((int)LINE_TYPE_NONE, (int)parse_line("(1, 2").type);
+		}
+	};
+}
