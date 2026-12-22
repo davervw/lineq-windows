@@ -191,6 +191,14 @@ namespace LineEquationsTests
 			AssertPoint(-1, 4, 5, 2, whitespaceResult.point2);
 		}
 
+		TEST_METHOD(ParseLineTwoPointsNormalizesNegativeSlopeDenominator)
+		{
+			struct line result = parse_line("(2, 2) (-1, 4)");
+
+			Assert::AreEqual((int)LINE_TYPE_TWO_POINTS, (int)result.type);
+			AssertFrac(-2, 3, result.slope);
+		}
+
 		TEST_METHOD(ParseLinePoint)
 		{
 			struct line result = parse_line(" (-3/4, 5/2) ");

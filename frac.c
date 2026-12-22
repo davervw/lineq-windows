@@ -44,7 +44,13 @@ extern struct frac frac_divide(struct frac a, struct frac b)
 extern struct frac frac_reduce(struct frac a)
 {
 	short common = gcf(a.n, a.d);
-	return (struct frac){a.n / common, a.d / common};
+	struct frac result = {a.n / common, a.d / common};
+	if (result.d < 0 && result.d != SHRT_MIN && result.n != SHRT_MIN)
+	{
+		result.n = -result.n;
+		result.d = -result.d;
+	}
+	return result;
 }
 
 extern void frac_common_denominator(struct frac* a, struct frac* b)

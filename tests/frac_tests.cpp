@@ -57,6 +57,17 @@ namespace LineEquationsTests
 			Assert::AreEqual((short)6, result.d);
 		}
 
+		TEST_METHOD(ReduceKeepsNegativeSignInNumerator)
+		{
+			struct frac negative = frac_reduce(frac{2, -3});
+			struct frac doubleNegative = frac_reduce(frac{-2, -3});
+
+			Assert::AreEqual((short)-2, negative.n);
+			Assert::AreEqual((short)3, negative.d);
+			Assert::AreEqual((short)2, doubleNegative.n);
+			Assert::AreEqual((short)3, doubleNegative.d);
+		}
+
 		TEST_METHOD(CompareOrdersFractions)
 		{
 			Assert::AreEqual((short)1, frac_compare(frac{1, 3}, frac{1, 4}));
