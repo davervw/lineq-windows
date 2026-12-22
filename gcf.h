@@ -4,7 +4,7 @@
 extern "C" {
 #endif
 
-short gcf(short a, short b);
+extern short gcf(short a, short b);
 
 #ifdef __cplusplus
 }

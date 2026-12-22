@@ -145,11 +145,13 @@
   <ItemGroup>
     <ClCompile Include="frac.c" />
     <ClCompile Include="gcf.c" />
+    <ClCompile Include="linefns.c" />
     <ClCompile Include="main.c" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="frac.h" />
     <ClInclude Include="gcf.h" />
+    <ClInclude Include="linefns.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

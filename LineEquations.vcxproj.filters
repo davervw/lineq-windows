@@ -24,12 +24,18 @@
     <ClCompile Include="main.c">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="linefns.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="gcf.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="frac.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="linefns.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

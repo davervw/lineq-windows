@@ -1,0 +1,317 @@
+#include "linefns.h"
+#include <stdlib.h>
+#include <memory.h>
+
+static int parse_line_standard_form(const char* input, struct line* line);          // ax + by = c
+static int parse_line_slope_intercept_form(const char* input, struct line* line);   // y = mx + b
+static int parse_line_point_slope_form(const char* input, struct line* line);		// y - y1 = m(x - x1)
+static int parse_line_point_and_slope(const char* input, struct line* line);        // (x1, y1) m
+static int parse_line_two_points(const char* input, struct line* line);				// (x1, y1) (x2, y2)
+static int parse_line_point(const char* input, struct line* line);					// (x, y)
+
+//static int get_next_token(const char** input, enum token_type& type, const char* token, size_t& token_size);
+static int parse_whitespace(const char** input);                 // consumes any spaces and returns 1
+static int parse_separator(const char** input);                  // consumes a comma and/or non-empty whitespaceand returns 1 if it matches expectations, otherwise returns 0
+static int parse_symbol(const char** input, char symbol);        // consumes a character and returns 1 if it matches expectations, otherwise returns 0
+static int parse_short(const char** input, short* value);        // consumes positive (default, sign not specified) or negative whole number and returns 1 if it matches expectations, otherwise returns 0
+static int parse_value(const char** input, struct frac* value);  // consumes a whole number or fraction without punctuation and returns 1 if it matches expectations, otherwise returns 0
+static int parse_point(const char** input, struct point* point); // consumes a point in the form (x, y) and returns 1 if it matches expectations, otherwise returns 0
+static int parse_plus_or_minus(const char** input, short* sign); // consumes a '+' or '-' and returns 1 if it matches expectations, otherwise returns 0)
+
+extern struct line parse_line(const char* input)
+{
+	struct line line;
+	memset(&line, 0, sizeof(struct line));
+
+	if (input == NULL || *input == '\0')
+	{
+		line.type = LINE_TYPE_NONE;
+		return line;
+	}
+
+	if (parse_line_standard_form(input, &line))
+		return line;
+
+	if (parse_line_slope_intercept_form(input, &line))
+		return line;
+
+	if (parse_line_point_slope_form(input, &line))
+		return line;
+
+	if (parse_line_point_and_slope(input, &line))
+		return line;
+
+	if (parse_line_two_points(input, &line))
+		return line;
+
+	if (parse_line_point(input, &line))
+		return line;
+
+	line.type = LINE_TYPE_NONE;
+	return line;
+}
+
+static int parse_line_standard_form(const char* input, struct line* line)           // ax + by = c
+{
+	if (input == NULL)
+		return 0;
+	parse_whitespace(&input);
+	if (!parse_value(&input, &line->a))
+		return 0;
+	if (!parse_symbol(&input, 'x'))
+		return 0;
+	parse_whitespace(&input);
+	if (!parse_symbol(&input, '+'))
+		return 0;
+	parse_whitespace(&input);
+	if (!parse_value(&input, &line->b))
+		return 0;
+	if (!parse_symbol(&input, 'y'))
+		return 0;
+	parse_whitespace(&input);
+	if (!parse_symbol(&input, '='))
+		return 0;
+	parse_whitespace(&input);
+	if (!parse_value(&input, &line->c))
+		return 0;
+	parse_whitespace(&input);
+	if (*input != '\0')
+		return 0;
+	line->type = LINE_TYPE_STANDARD_FORM;
+	return 1;
+}
+
+static int parse_line_slope_intercept_form(const char* input, struct line* line)    // y = mx + b
+{
+	if (input == NULL)
+		return 0;
+	parse_whitespace(&input);
+	if (!parse_symbol(&input, 'y'))
+		return 0;
+	parse_whitespace(&input);
+	if (!parse_symbol(&input, '='))
+		return 0;
+	parse_whitespace(&input);
+	if (!parse_value(&input, &line->slope))
+		return 0;
+	if (!parse_symbol(&input, 'x'))
+		return 0;
+	parse_whitespace(&input);
+	short sign;
+	if (!parse_plus_or_minus(&input, &sign))
+		return 0;
+	parse_whitespace(&input);
+	if (!parse_value(&input, &line->y_intercept))
+		return 0;
+	line->y_intercept.n *= sign;
+	parse_whitespace(&input);
+	if (*input != '\0')
+		return 0;
+	line->type = LINE_TYPE_SLOPE_INTERCEPT_FORM;
+	return 1;
+}
+
+static int parse_line_point_slope_form(const char* input, struct line* line) 		// y - y1 = m(x - x1)
+{
+	if (input == NULL)
+		return 0;
+	parse_whitespace(&input);
+	if (!parse_symbol(&input, 'y'))
+		return 0;
+	parse_whitespace(&input);
+	short sign;
+	if (!parse_plus_or_minus(&input, &sign))
+		return 0;
+	parse_whitespace(&input);
+	if (!parse_value(&input, &line->point.y))
+		return 0;
+	line->point.y.n *= (-sign); // wanted minus, but if got opposite, then flip the sign of the value
+	parse_whitespace(&input);
+	if (!parse_symbol(&input, '='))
+		return 0;
+	parse_whitespace(&input);
+	if (!parse_value(&input, &line->slope))
+		return 0;
+	if (!parse_symbol(&input, '('))
+		return 0;
+	parse_whitespace(&input);
+	if (!parse_symbol(&input, 'x'))
+		return 0;
+	parse_whitespace(&input);
+	if (!parse_plus_or_minus(&input, &sign))
+		return 0;
+	parse_whitespace(&input);
+	if (!parse_value(&input, &line->point.x))
+		return 0;
+	line->point.x.n *= (-sign); // wanted minus, but if got opposite, then flip the sign of the value
+	parse_whitespace(&input);
+	if (!parse_symbol(&input, ')'))
+		return 0;
+	parse_whitespace(&input);
+	if (*input != '\0')
+		return 0;
+	line->type = LINE_TYPE_POINT_SLOPE_FORM;
+	return 1;
+}
+
+static int parse_point(const char** input, struct point* point)                     // (x, y)
+{
+	if (!parse_symbol(input, '('))
+		return 0;
+	parse_whitespace(input);
+	if (!parse_value(input, &point->x))
+		return 0;
+	parse_whitespace(input);
+	if (!parse_symbol(input, ','))
+		return 0;
+	parse_whitespace(input);
+	if (!parse_value(input, &point->y))
+		return 0;
+	parse_whitespace(input);
+	if (!parse_symbol(input, ')'))
+		return 0;
+	return 1;
+}
+
+static int parse_line_point_and_slope(const char* input, struct line* line)         // (x1, y1) m
+{
+	if (input == NULL)
+		return 0;
+	parse_whitespace(&input);
+	if (!parse_point(&input, &line->point))
+		return 0;
+	if (!parse_separator(&input))
+		return 0;
+	if (!parse_value(&input, &line->slope))
+		return 0;
+	parse_whitespace(&input);
+	if (*input != '\0')
+		return 0;
+	line->type = LINE_TYPE_POINT_AND_SLOPE;
+	return 1;
+}
+
+static int parse_line_two_points(const char* input, struct line* line)				// (x1, y1) (x2, y2)
+{
+	if (input == NULL)
+		return 0;
+	parse_whitespace(&input);
+	if (!parse_point(&input, &line->point))
+		return 0;
+	if (!parse_separator(&input))
+		return 0;
+	if (!parse_point(&input, &line->point2))
+		return 0;
+	parse_whitespace(&input);
+	if (*input != '\0')
+		return 0;
+	line->type = LINE_TYPE_TWO_POINTS;
+	return 1;
+}
+
+static int parse_line_point(const char* input, struct line* line) 					// (x, y)
+{
+	if (input == NULL)
+		return 0;
+	parse_whitespace(&input);
+	if (!parse_point(&input, &line->point))
+		return 0;
+	parse_whitespace(&input);
+	if (*input != '\0')
+		return 0;
+	line->type = LINE_TYPE_POINT;
+	return 1;
+}
+
+static int parse_whitespace(const char** input)
+{
+	while (input != NULL && *input != NULL && **input == ' ')
+		++(*input);
+	return 1;
+}
+
+static int parse_separator(const char** input)
+{
+	if (input == NULL || *input == NULL)
+		return 0;
+	if (**input == ',')
+	{
+		++(*input);
+		parse_whitespace(input);
+		return 1;
+	}
+	else if (**input == ' ')
+	{
+		parse_whitespace(input);
+		if (**input == ',')
+		{
+			++(*input);
+			parse_whitespace(input);
+		}
+		return 1;
+	}
+	return 0;
+}
+
+static int parse_symbol(const char** input, char symbol)
+{
+	if (input == NULL || *input == 0)
+		return 0;
+	if (**input != symbol)
+		return 0;
+	++(*input);
+	return 1;
+}
+
+static int parse_short(const char** input, short* value)						    // consumes positive (default, sign not specified) or negative whole number and returns 1 if it matches expectations, otherwise returns 0
+{
+	long n = 0;
+	short s = +1;
+	if (input == NULL || *input == NULL || **input == 0 || !(**input == '-' || (**input >= '0' && **input <= '9')))
+		return 0;
+	if (**input == '-')
+	{
+		s = -1;
+		++(*input);
+	}
+	if (**input < '0' || **input > '9')
+		return 0;
+	while (**input >= '0' && **input <= '9')
+	{
+		n = n * 10 + (**input - '0');
+		++(*input);
+		if (s == -1 && n > 32768)
+			return 0;
+		if (s == 1 && n > 32767)
+			return 0;
+	}
+	*value = n * s;
+	return 1;
+}
+
+static int parse_value(const char** input, struct frac* value) 					    // whole number or fraction without additionalpunctuation
+{
+	if (!parse_short(input, &value->n))
+		return 0;
+	value->d = 1;
+	if (**input == '/')
+	{
+		++(*input);
+		if (!parse_short(input, &value->d))
+			return 0;
+		if (value->d == 0)
+			return 0;
+	}
+	return 1;
+}
+
+static int parse_plus_or_minus(const char** input, short* sign) // consumes a '+' or '-' and returns 1 if it matches expectations, otherwise returns 0)
+{
+	if (input == NULL || *input == NULL)
+		return 0;
+	if (**input != '+' && **input != '-')
+		return 0;
+	*sign = (**input == '-') ? -1 : +1;
+	++(*input);
+	return 1;
+}
