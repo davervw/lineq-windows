@@ -60,6 +60,16 @@ namespace LineEquationsTests
 			AssertFrac(5, 1, result.c);
 		}
 
+		TEST_METHOD(ParseLineStandardFormWithFractionMultiplierParentheses)
+		{
+			struct line result = parse_line("(1/2)x + (-3/4)y = 5/6");
+
+			Assert::AreEqual((int)LINE_TYPE_STANDARD_FORM, (int)result.type);
+			AssertFrac(1, 2, result.a);
+			AssertFrac(-3, 4, result.b);
+			AssertFrac(5, 6, result.c);
+		}
+
 		TEST_METHOD(ParseLineRejectsStandardFormWithZeroDenominator)
 		{
 			Assert::AreEqual((int)LINE_TYPE_NONE, (int)parse_line("2/0x + 3y = 7").type);
@@ -84,6 +94,15 @@ namespace LineEquationsTests
 			AssertFrac(7, 1, result.y_intercept);
 		}
 
+		TEST_METHOD(ParseLineSlopeInterceptFormWithFractionMultiplierParentheses)
+		{
+			struct line result = parse_line("y = (-3/4)x + 5/6");
+
+			Assert::AreEqual((int)LINE_TYPE_SLOPE_INTERCEPT_FORM, (int)result.type);
+			AssertFrac(-3, 4, result.slope);
+			AssertFrac(5, 6, result.y_intercept);
+		}
+
 		TEST_METHOD(ParseLinePointSlopeForm)
 		{
 			struct line result = parse_line("y - 2/3 = -3/4(x + 5/2)");
@@ -93,9 +112,18 @@ namespace LineEquationsTests
 			AssertFrac(-3, 4, result.slope);
 		}
 
+		TEST_METHOD(ParseLinePointSlopeFormWithOptionalYParen)
+		{
+			struct line result = parse_line("(y - 2/3) = (-3/4)(x + 5/2)");
+
+			Assert::AreEqual((int)LINE_TYPE_POINT_SLOPE_FORM, (int)result.type);
+			AssertPoint(-5, 2, 2, 3, result.point);
+			AssertFrac(-3, 4, result.slope);
+		}
+
 		TEST_METHOD(ParseLinePointSlopeFormWithMinusPoint)
 		{
-			struct line result = parse_line(" y + 4 = 2(x - 3) ");
+			struct line result = parse_line(" (y + 4) = 2(x - 3) ");
 
 			Assert::AreEqual((int)LINE_TYPE_POINT_SLOPE_FORM, (int)result.type);
 			AssertPoint(3, 1, -4, 1, result.point);
