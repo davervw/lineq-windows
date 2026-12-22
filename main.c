@@ -43,7 +43,7 @@ int main(void)
 			printf("Failed to parse line: %s\n", line_text[i]);
 			continue;
 		}
-		printf("Parsed line: %s point: (%d/%d, %d/%d) slope: %d/%d\n", line_text[i],line.point.x.n, line.point.x.d, line.point.y.n, line.point.y.d, line.slope.n, line.slope.d);
+		printf("Parsed line: %s point: (%s, %s) slope: %s\n", line_text[i], frac_to_string(line.point.x), frac_to_string(line.point.y), frac_to_string(line.slope));
 	}
 
 	return 0;

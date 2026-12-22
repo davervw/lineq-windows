@@ -1,5 +1,7 @@
 #include <CppUnitTest.h>
 
+#include <cstring>
+
 #include "frac.h"
 #include "gcf.h"
 
@@ -85,6 +87,21 @@ namespace LineEquationsTests
 			Assert::AreEqual(0, frac_from_string("3/4tail", &result));
 			Assert::AreEqual(0, frac_from_string("32768/1", &result));
 			Assert::AreEqual(0, frac_from_string("not a fraction", &result));
+		}
+
+		TEST_METHOD(ToStringFormatsWholeNumber)
+		{
+			Assert::AreEqual(0, strcmp("-12", frac_to_string(frac{-12, 1})));
+		}
+
+		TEST_METHOD(ToStringFormatsZero)
+		{
+			Assert::AreEqual(0, strcmp("0", frac_to_string(frac{0, 5})));
+		}
+
+		TEST_METHOD(ToStringFormatsFraction)
+		{
+			Assert::AreEqual(0, strcmp("-12/35", frac_to_string(frac{-12, 35})));
 		}
 	};
 

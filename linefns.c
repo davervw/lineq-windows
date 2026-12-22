@@ -78,6 +78,21 @@ static int parse_line_standard_form(const char* input, struct line* line)       
 	if (*input != '\0')
 		return 0;
 	line->type = LINE_TYPE_STANDARD_FORM;
+
+	// ax + by = c
+	// by = -ax + c
+	// y = (-a/b)x + (c/b)
+
+	line->slope = frac_divide(line->a, line->b);
+	line->slope.n *= -1;
+
+	line->y_intercept = frac_divide(line->c, line->b);
+
+	line->point = (struct point) {
+		(struct frac){ 0, 1 },
+		line->y_intercept
+	};
+
 	return 1;
 }
 
@@ -108,6 +123,12 @@ static int parse_line_slope_intercept_form(const char* input, struct line* line)
 	if (*input != '\0')
 		return 0;
 	line->type = LINE_TYPE_SLOPE_INTERCEPT_FORM;
+
+	line->point = (struct point) {
+		(struct frac){ 0, 1 },
+		line->y_intercept
+	};
+
 	return 1;
 }
 
@@ -218,6 +239,9 @@ static int parse_line_two_points(const char* input, struct line* line)				// (x1
 	if (*input != '\0')
 		return 0;
 	line->type = LINE_TYPE_TWO_POINTS;
+
+	line->slope = frac_divide(frac_subtract(line->point2.y, line->point.y), frac_subtract(line->point2.x, line->point.x));
+
 	return 1;
 }
 

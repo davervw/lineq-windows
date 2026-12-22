@@ -19,9 +19,42 @@ namespace LineEquationsTests
 		AssertFrac(expectedYNumerator, expectedYDenominator, actual.y);
 	}
 
+	static void AssertLineHasPointAndSlope(const struct line& actual)
+	{
+		Assert::AreNotEqual((short)0, actual.point.x.d);
+		Assert::AreNotEqual((short)0, actual.point.y.d);
+		Assert::AreNotEqual((short)0, actual.slope.d);
+	}
+
 	TEST_CLASS(LineFunctionTests)
 	{
 	public:
+		TEST_METHOD(ParseLinePopulatesPointAndSlopeForEveryLineForm)
+		{
+			struct line standardForm = parse_line("2x + 3y = 7");
+			struct line slopeInterceptForm = parse_line("y = 2x + 7");
+			struct line pointSlopeForm = parse_line("y - 2 = 3(x - 1)");
+			struct line pointAndSlope = parse_line("(1, 2), 3");
+			struct line twoPoints = parse_line("(1, 2), (4, 8)");
+			struct line pointOnly = parse_line("(1, 2)");
+
+			Assert::AreEqual((int)LINE_TYPE_STANDARD_FORM, (int)standardForm.type);
+			AssertLineHasPointAndSlope(standardForm);
+			Assert::AreEqual((int)LINE_TYPE_SLOPE_INTERCEPT_FORM, (int)slopeInterceptForm.type);
+			AssertLineHasPointAndSlope(slopeInterceptForm);
+			Assert::AreEqual((int)LINE_TYPE_POINT_SLOPE_FORM, (int)pointSlopeForm.type);
+			AssertLineHasPointAndSlope(pointSlopeForm);
+			Assert::AreEqual((int)LINE_TYPE_POINT_AND_SLOPE, (int)pointAndSlope.type);
+			AssertLineHasPointAndSlope(pointAndSlope);
+			Assert::AreEqual((int)LINE_TYPE_TWO_POINTS, (int)twoPoints.type);
+			AssertLineHasPointAndSlope(twoPoints);
+
+			Assert::AreEqual((int)LINE_TYPE_POINT, (int)pointOnly.type);
+			Assert::AreNotEqual((short)0, pointOnly.point.x.d);
+			Assert::AreNotEqual((short)0, pointOnly.point.y.d);
+			Assert::AreEqual((short)0, pointOnly.slope.d);
+		}
+
 		TEST_METHOD(ParseLineRejectsMissingInput)
 		{
 			struct line nullResult = parse_line(NULL);

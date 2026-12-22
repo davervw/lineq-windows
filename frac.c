@@ -106,6 +106,11 @@ extern const char* frac_to_string(struct frac a)
 {
 	return_buffer_index = (return_buffer_index + 1) % 4; // Rotate through buffers to avoid overwriting
 	return_buffers[return_buffer_index][19] = '\0'; // Ensure null termination
-	snprintf(return_buffers[return_buffer_index], 20, "%d/%d", a.n, a.d);
+	if (a.d == 1)
+		snprintf(return_buffers[return_buffer_index], 20, "%d", a.n);
+	else if (a.n == 0)
+		snprintf(return_buffers[return_buffer_index], 20, "0");
+	else
+		snprintf(return_buffers[return_buffer_index], 20, "%d/%d", a.n, a.d);
 	return return_buffers[return_buffer_index];
 }
