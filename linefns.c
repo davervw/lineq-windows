@@ -30,23 +30,15 @@ extern struct line parse_line(const char* input)
 		return line;
 	}
 
-	if (parse_line_standard_form(input, &line))
+	if (parse_line_standard_form(input, &line) ||
+		parse_line_slope_intercept_form(input, &line) ||
+		parse_line_point_slope_form(input, &line) ||
+		parse_line_point_and_slope(input, &line) ||
+		parse_line_two_points(input, &line) ||
+		parse_line_point(input, &line))
+	{
 		return line;
-
-	if (parse_line_slope_intercept_form(input, &line))
-		return line;
-
-	if (parse_line_point_slope_form(input, &line))
-		return line;
-
-	if (parse_line_point_and_slope(input, &line))
-		return line;
-
-	if (parse_line_two_points(input, &line))
-		return line;
-
-	if (parse_line_point(input, &line))
-		return line;
+	}
 
 	line.type = LINE_TYPE_NONE;
 	return line;
@@ -88,23 +80,19 @@ static int parse_line_standard_form(const char* input, struct line* line)       
 	// by = -ax + c
 	// y = (-a/b)x + (c/b)
 
-	line->slope = frac_divide(line->a, line->b);
-	line->slope.n *= -1;
-
-	if (line->b.n != 0)
+	if (line->b.n == 0)
 	{
-		line->y_intercept = frac_divide(line->c, line->b);
-		line->point = (struct point) {
-			(struct frac){ 0, 1 },
-			line->y_intercept
-		};
+		// With b = 0, ax = c, so x = c/a and the line is vertical.
+		line->slope = (struct frac){ 0, 0 };
+		line->y_intercept = (struct frac){ 0, 0 };
+		line->point = (struct point){ frac_divide(line->c, line->a), (struct frac){ 0, 1 } };
 	}
-	else if (line->a.n != 0)
+	else
 	{
-		line->point = (struct point) {
-			frac_divide(line->c, line->a),
-			(struct frac){ 0, 1 }
-		};
+		line->slope = frac_divide(line->a, line->b);
+		line->slope.n *= -1;
+		line->y_intercept = frac_divide(line->c, line->b);
+		line->point = (struct point){ (struct frac){ 0, 1 }, line->y_intercept };
 	}
 
 	return 1;
@@ -138,11 +126,8 @@ static int parse_line_slope_intercept_form(const char* input, struct line* line)
 		return 0;
 	line->type = LINE_TYPE_SLOPE_INTERCEPT_FORM;
 
-	line->point = (struct point) {
-		(struct frac){ 0, 1 },
-		line->y_intercept
-	};
-
+	// At x = 0, y = b.
+	line->point = (struct point){ (struct frac){ 0, 1 }, line->y_intercept };
 	return 1;
 }
 
@@ -198,6 +183,12 @@ static int parse_line_point_slope_form(const char* input, struct line* line) 		/
 	if (*input != '\0')
 		return 0;
 	line->type = LINE_TYPE_POINT_SLOPE_FORM;
+
+	// y - y1 = m(x - x1)
+	// y = mx + (y1 - mx1)
+	line->y_intercept = frac_subtract(
+		line->point.y,
+		frac_multiply(line->slope, line->point.x));
 	return 1;
 }
 
@@ -235,6 +226,12 @@ static int parse_line_point_and_slope(const char* input, struct line* line)     
 	if (*input != '\0')
 		return 0;
 	line->type = LINE_TYPE_POINT_AND_SLOPE;
+
+	// y = mx + b
+	// b = y1 - mx1
+	line->y_intercept = frac_subtract(
+		line->point.y,
+		frac_multiply(line->slope, line->point.x));
 	return 1;
 }
 
@@ -252,10 +249,37 @@ static int parse_line_two_points(const char* input, struct line* line)				// (x1
 	parse_whitespace(&input);
 	if (*input != '\0')
 		return 0;
+
+	// Equal points represent only one point, not a line.
+	if (frac_compare(line->point.x, line->point2.x) == 0 &&
+		frac_compare(line->point.y, line->point2.y) == 0)
+	{
+		line->type = LINE_TYPE_POINT;
+		line->point2 = (struct point){ (struct frac){ 0, 0 }, (struct frac){ 0, 0 } };
+		line->slope = (struct frac){ 0, 0 };
+		line->y_intercept = (struct frac){ 0, 0 };
+		return 1;
+	}
+
 	line->type = LINE_TYPE_TWO_POINTS;
 
-	line->slope = frac_divide(frac_subtract(line->point2.y, line->point.y), frac_subtract(line->point2.x, line->point.x));
-
+	// m = (y2 - y1) / (x2 - x1)
+	struct frac delta_x = frac_subtract(line->point2.x, line->point.x);
+	struct frac delta_y = frac_subtract(line->point2.y, line->point.y);
+	if (delta_x.n == 0)
+	{
+		// Equal x-values make the line vertical, so the slope is undefined.
+		line->slope = (struct frac){ 0, 0 };
+		line->y_intercept = (struct frac){ 0, 0 };
+	}
+	else
+	{
+		line->slope = frac_divide(delta_y, delta_x);
+		// b = y1 - mx1
+		line->y_intercept = frac_subtract(
+			line->point.y,
+			frac_multiply(line->slope, line->point.x));
+	}
 	return 1;
 }
 
@@ -270,6 +294,8 @@ static int parse_line_point(const char* input, struct line* line) 					// (x, y)
 	if (*input != '\0')
 		return 0;
 	line->type = LINE_TYPE_POINT;
+	line->slope = (struct frac){ 0, 0 };
+	line->y_intercept = (struct frac){ 0, 0 };
 	return 1;
 }
 

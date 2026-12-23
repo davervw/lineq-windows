@@ -14,6 +14,7 @@ extern struct frac frac_subtract(struct frac a, struct frac b);
 extern struct frac frac_multiply(struct frac a, struct frac b);
 extern struct frac frac_divide(struct frac a, struct frac b);
 extern struct frac frac_reduce(struct frac a);
+extern double frac_to_double(struct frac value);
 extern int frac_from_string(const char* text, struct frac* result);
 extern const char* frac_to_string(struct frac a);
 extern void frac_common_denominator(struct frac* a, struct frac* b);

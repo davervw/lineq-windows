@@ -4,9 +4,10 @@
 #include <math.h>
 #include <stdint.h>
 #include <stdio.h>
-#include <stdlib.h>
 #include <wchar.h>
 
+#include "linefns.h"
+#include "frac.h"
 #include "plot_console.h"
 
 #define PLOT_Y_RADIUS 10.0
@@ -32,82 +33,27 @@ struct pixel_point
 	int y;
 };
 
-static double frac_to_double(struct frac value)
-{
-	return value.d == 0 ? 0.0 : (double)value.n / value.d;
-}
-
 static int make_plot_equation(struct line line, struct plot_equation* equation)
 {
-	double slope;
-	double intercept;
-
 	equation->is_valid = 0;
 	equation->is_vertical = 0;
 	equation->is_point = 0;
 
-	switch (line.type)
+	if (line.type == LINE_TYPE_POINT)
 	{
-	case LINE_TYPE_STANDARD_FORM:
-	{
-		double a = frac_to_double(line.a);
-		double b = frac_to_double(line.b);
-		double c = frac_to_double(line.c);
-		if (a == 0.0 && b == 0.0)
-			return 0;
-		if (b == 0.0)
-		{
-			equation->is_vertical = 1;
-			equation->vertical_x = c / a;
-		}
-		else
-		{
-			equation->slope = -a / b;
-			equation->intercept = c / b;
-		}
-		break;
-	}
-	case LINE_TYPE_SLOPE_INTERCEPT_FORM:
-		equation->slope = frac_to_double(line.slope);
-		equation->intercept = frac_to_double(line.y_intercept);
-		break;
-	case LINE_TYPE_POINT_SLOPE_FORM:
-	case LINE_TYPE_POINT_AND_SLOPE:
-		slope = frac_to_double(line.slope);
-		equation->slope = slope;
-		equation->intercept = frac_to_double(line.point.y) - slope * frac_to_double(line.point.x);
-		break;
-	case LINE_TYPE_TWO_POINTS:
-	{
-		double x1 = frac_to_double(line.point.x);
-		double y1 = frac_to_double(line.point.y);
-		double x2 = frac_to_double(line.point2.x);
-		double y2 = frac_to_double(line.point2.y);
-		if (x1 == x2 && y1 == y2)
-		{
-			equation->is_point = 1;
-			equation->point_x = x1;
-			equation->point_y = y1;
-		}
-		else if (x1 == x2)
-		{
-			equation->is_vertical = 1;
-			equation->vertical_x = x1;
-		}
-		else
-		{
-			equation->slope = (y2 - y1) / (x2 - x1);
-			equation->intercept = y1 - equation->slope * x1;
-		}
-		break;
-	}
-	case LINE_TYPE_POINT:
 		equation->is_point = 1;
 		equation->point_x = frac_to_double(line.point.x);
 		equation->point_y = frac_to_double(line.point.y);
-		break;
-	default:
-		return 0;
+	}
+	else if (line.slope.d == 0)
+	{
+		equation->is_vertical = 1;
+		equation->vertical_x = frac_to_double(line.point.x);
+	}
+	else
+	{
+		equation->slope = frac_to_double(line.slope);
+		equation->intercept = frac_to_double(line.y_intercept);
 	}
 
 	equation->is_valid = 1;

@@ -1,11 +1,17 @@
 #include <ctype.h>
 #include <errno.h>
 #include <limits.h>
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 
 #include "frac.h"
 #include "gcf.h"
+
+extern double frac_to_double(struct frac value)
+{
+	return value.d == 0 ? NAN : (double)value.n / value.d;
+}
 
 extern struct frac frac_add(struct frac a, struct frac b)
 {
