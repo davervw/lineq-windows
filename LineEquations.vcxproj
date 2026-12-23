@@ -147,7 +147,7 @@
     <ClCompile Include="gcf.c" />
     <ClCompile Include="linefns.c" />
     <ClCompile Include="main.c" />
-    <ClCompile Include="plot_console.c" />
+    <ClCompile Include="plot_console_windows.c" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="frac.h" />
