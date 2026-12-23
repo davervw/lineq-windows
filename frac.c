@@ -34,6 +34,9 @@ extern struct frac frac_multiply(struct frac a, struct frac b)
 
 extern struct frac frac_divide(struct frac a, struct frac b)
 {
+	if (b.n == 0)
+		return (struct frac){0, 0};
+
 	a = frac_reduce(a);
 	b = frac_reduce(b);
 	short common1 = gcf(a.n, b.n);

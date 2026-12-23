@@ -1,9 +1,30 @@
 #include <stdio.h>
+#include <string.h>
 
 #include "frac.h"
 #include "gcf.h"
 #include "linefns.h"
 #include "plot_console.h"
+
+static int read_input_line(char* input, size_t input_size)
+{
+	printf("Enter a line equation (blank to quit): ");
+	fflush(stdout);
+	if (fgets(input, (int)input_size, stdin) == NULL)
+		return 0;
+
+	if (strchr(input, '\n') == NULL && !feof(stdin))
+	{
+		int character;
+		while ((character = getchar()) != '\n' && character != EOF)
+			;
+		printf("Input is too long; please enter a shorter line equation.\n");
+		return -1;
+	}
+
+	input[strcspn(input, "\r\n")] = '\0';
+	return input[strspn(input, " \t")] != '\0';
+}
 
 int main(void)
 {
@@ -49,6 +70,33 @@ int main(void)
 
 	struct line line = parse_line(line_text[0]);
 	plot_line(line);
+
+	char input[256];
+	while (1)
+	{
+		int input_result = read_input_line(input, sizeof(input));
+		if (input_result == 0)
+			break;
+		if (input_result < 0)
+			continue;
+
+		struct line line = parse_line(input);
+		if (line.type == LINE_TYPE_NONE)
+		{
+			printf("Failed to parse line: %s\n", input);
+			continue;
+		}
+
+		struct point point = line.point;
+		printf("Parsed line: %s\nPoint: (%s, %s)\nSlope: ", input, frac_to_string(point.x), frac_to_string(point.y));
+		if (line.slope.d == 0)
+			printf("undefined\n");
+		else
+			printf("%s\n", frac_to_string(line.slope));
+
+		plot_line(line);
+		putchar('\n');
+	}
 
 	return 0;
 }

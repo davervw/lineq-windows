@@ -80,6 +80,8 @@ static int parse_line_standard_form(const char* input, struct line* line)       
 	parse_whitespace(&input);
 	if (*input != '\0')
 		return 0;
+	if (line->a.n == 0 && line->b.n == 0)
+		return 0;
 	line->type = LINE_TYPE_STANDARD_FORM;
 
 	// ax + by = c
@@ -89,12 +91,21 @@ static int parse_line_standard_form(const char* input, struct line* line)       
 	line->slope = frac_divide(line->a, line->b);
 	line->slope.n *= -1;
 
-	line->y_intercept = frac_divide(line->c, line->b);
-
-	line->point = (struct point) {
-		(struct frac){ 0, 1 },
-		line->y_intercept
-	};
+	if (line->b.n != 0)
+	{
+		line->y_intercept = frac_divide(line->c, line->b);
+		line->point = (struct point) {
+			(struct frac){ 0, 1 },
+			line->y_intercept
+		};
+	}
+	else if (line->a.n != 0)
+	{
+		line->point = (struct point) {
+			frac_divide(line->c, line->a),
+			(struct frac){ 0, 1 }
+		};
+	}
 
 	return 1;
 }

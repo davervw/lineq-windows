@@ -83,6 +83,24 @@ namespace LineEquationsTests
 			AssertFrac(7, 1, result.c);
 		}
 
+		TEST_METHOD(ParseLineRejectsDegenerateStandardForm)
+		{
+			Assert::AreEqual((int)LINE_TYPE_NONE, (int)parse_line("0x + 0y = 0").type);
+			Assert::AreEqual((int)LINE_TYPE_NONE, (int)parse_line("0x + 0y = 5").type);
+		}
+
+		TEST_METHOD(ParseLineStandardFormVerticalLineHasXInterceptPoint)
+		{
+			struct line result = parse_line("2x + 0y = 6");
+
+			Assert::AreEqual((int)LINE_TYPE_STANDARD_FORM, (int)result.type);
+			AssertFrac(2, 1, result.a);
+			AssertFrac(0, 1, result.b);
+			AssertFrac(6, 1, result.c);
+			AssertPoint(3, 1, 0, 1, result.point);
+			Assert::AreEqual((short)0, result.slope.d);
+		}
+
 		TEST_METHOD(ParseLineStandardFormWithNegativeAndFractionalValues)
 		{
 			struct line result = parse_line("(-2/3)x + (1/2)y = 5");
@@ -221,6 +239,16 @@ namespace LineEquationsTests
 			Assert::AreEqual((int)LINE_TYPE_TWO_POINTS, (int)whitespaceResult.type);
 			AssertPoint(1, 2, -3, 1, whitespaceResult.point);
 			AssertPoint(-1, 4, 5, 2, whitespaceResult.point2);
+		}
+
+		TEST_METHOD(ParseLineTwoIdenticalPointsHasPointSlopeUndefined)
+		{
+			struct line result = parse_line("(2, 2) (2, 2)");
+
+			Assert::AreEqual((int)LINE_TYPE_TWO_POINTS, (int)result.type);
+			AssertPoint(2, 1, 2, 1, result.point);
+			AssertPoint(2, 1, 2, 1, result.point2);
+			Assert::AreEqual((short)0, result.slope.d);
 		}
 
 		TEST_METHOD(ParseLineTwoPointsNormalizesNegativeSlopeDenominator)
