@@ -30,6 +30,9 @@
     <ClCompile Include="plot_console_windows.c">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="plot_console_text.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="gcf.h">

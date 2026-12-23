@@ -1,3 +1,4 @@
+#ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 
@@ -358,3 +359,4 @@ void plot_line(struct line line)
 	free(output_row);
 	free(utf8_row);
 }
+#endif
