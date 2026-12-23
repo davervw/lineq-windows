@@ -1,3 +1,9 @@
+// gcf.c
+//
+// lineq-windows
+// Copyright (c) 2026 by David R. Van Wagner
+// MIT License
+
 #include <stdlib.h>
 
 short gcf(short a, short b)

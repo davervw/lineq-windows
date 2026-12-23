@@ -1,3 +1,9 @@
+// linefns.h
+//
+// lineq-windows
+// Copyright (c) 2026 by David R. Van Wagner
+// MIT License
+
 #pragma once
 
 #include "frac.h"

@@ -1,3 +1,9 @@
+// linefns_tests.cpp
+//
+// lineq-windows
+// Copyright (c) 2026 by David R. Van Wagner
+// MIT License
+
 #include <CppUnitTest.h>
 
 #include "linefns.h"

@@ -1,3 +1,9 @@
+// plot_console_windows.c
+//
+// lineq-windows
+// Copyright (c) 2026 by David R. Van Wagner
+// MIT License
+
 #ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
