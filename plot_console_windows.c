@@ -235,7 +235,7 @@ static int get_plot_dimensions(HANDLE output, int* columns, int* rows, int* is_c
 		if (GetConsoleScreenBufferInfo(output, &info))
 		{
 			*columns = info.srWindow.Right - info.srWindow.Left + 1;
-			*rows = info.srWindow.Bottom - info.srWindow.Top + 1;
+			*rows = info.srWindow.Bottom - info.srWindow.Top;
 			if (*columns > 0 && *rows > 0)
 				return 1;
 		}
