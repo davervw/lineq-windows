@@ -289,14 +289,20 @@ namespace LineEquationsTests
 			AssertFrac(10, 3, result.y_intercept);
 		}
 
-		TEST_METHOD(ParseLinePoint)
+		TEST_METHOD(ParseLineAcceptsReferencePoint)
 		{
-			struct line result = parse_line(" (-3/4, 5/2) ");
+			struct line integerPoint = parse_line("(2, 3)");
+			struct line fractionalPoint = parse_line(" (-3/4, 5/2) ");
 
-			Assert::AreEqual((int)LINE_TYPE_POINT, (int)result.type);
-			AssertPoint(-3, 4, 5, 2, result.point);
-			Assert::AreEqual((short)0, result.slope.d);
-			Assert::AreEqual((short)0, result.y_intercept.d);
+			Assert::AreEqual((int)LINE_TYPE_POINT, (int)integerPoint.type);
+			AssertPoint(2, 1, 3, 1, integerPoint.point);
+			Assert::AreEqual((short)0, integerPoint.slope.d);
+			Assert::AreEqual((short)0, integerPoint.y_intercept.d);
+
+			Assert::AreEqual((int)LINE_TYPE_POINT, (int)fractionalPoint.type);
+			AssertPoint(-3, 4, 5, 2, fractionalPoint.point);
+			Assert::AreEqual((short)0, fractionalPoint.slope.d);
+			Assert::AreEqual((short)0, fractionalPoint.y_intercept.d);
 		}
 
 		TEST_METHOD(ParseLineRejectsInvalidPoints)

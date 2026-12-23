@@ -35,11 +35,16 @@ int main(void)
 		}
 		const char* type = get_line_type_description(line);
 		struct point point = line.point;
-		printf("%s: %s\nPoint: (%s, %s)\nSlope: ", type, input, frac_to_string(point.x), frac_to_string(point.y));
-		if (line.slope.d == 0)
-			printf("undefined\n");
-		else
-			printf("%s\n", frac_to_string(line.slope));
+		printf("%s: %s point: (%s, %s)", type, input, frac_to_string(point.x), frac_to_string(point.y));
+		if (line.type != LINE_TYPE_POINT)
+		{
+			printf(" slope: ");
+			if (line.slope.d == 0)
+				printf("undefined");
+			else
+				printf("%s", frac_to_string(line.slope));
+		}
+		putchar('\n');
 
 		plot_line(line);
 		putchar('\n');
@@ -50,7 +55,7 @@ int main(void)
 
 static int read_input_line(char* input, size_t input_size)
 {
-	printf("Enter a line equation (blank to quit): ");
+	printf("Enter a line equation or reference point (blank to quit): ");
 	fflush(stdout);
 	if (fgets(input, (int)input_size, stdin) == NULL)
 		return 0;
@@ -112,7 +117,16 @@ static void display_samples()
 			printf("Failed to parse line: %s\n", line_text[i]);
 			continue;
 		}
-		printf("%s: %s point: (%s, %s) slope: %s\n", type, line_text[i], frac_to_string(line.point.x), frac_to_string(line.point.y), frac_to_string(line.slope));
+		printf("%s: %s point: (%s, %s)", type, line_text[i], frac_to_string(line.point.x), frac_to_string(line.point.y));
+		if (line.type != LINE_TYPE_POINT)
+		{
+			printf(" slope: ");
+			if (line.slope.d == 0)
+				printf("undefined");
+			else
+				printf("%s", frac_to_string(line.slope));
+		}
+		putchar('\n');
 	}
 
 	struct line line = parse_line(line_text[0]);
