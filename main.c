@@ -16,6 +16,13 @@ static void display_samples();
 
 int main(void)
 {
+	printf("\n");
+	printf("Line Equations\n");
+	printf("Copyright (c) 2026 by R. David Van Wagner\n");
+	printf("MIT License\n\n");
+	printf("github.com/davervw\n");
+	printf("davevw.com\n\n");
+
 	display_samples();
 
 	char input[256];
