@@ -23,3 +23,5 @@ See also
 * [lineq-c64](https://github.com/davervw/lineq-c64)
 
 ![screenshot](media/screenshot.png)
+
+![screenshot-linux](media/screenshot-linux.png)
