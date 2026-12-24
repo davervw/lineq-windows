@@ -2,7 +2,7 @@
 
 Line Equations is an 8th/9th grade (US) algebra topic. This console program helps demonstrate different equation types and visualize equations graphically.
 
-Rewritten in C for portability (originated as a web app). On Windows, it displays using Unicode quarter blocks; on Linux, it uses a plain-text plot.
+Rewritten in C for portability (originated as a web app), with C++ only used as requiredfor Microsoft Unit tests. On Windows, it displays using Unicode quarter blocks; on Linux, it uses a plain-text plot.
 
 Enter a reference point as `(x, y)` to plot it by itself. Fractional coordinates are supported; the plain-text plot rounds them to the nearest grid cell.
 
