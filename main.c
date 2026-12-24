@@ -73,7 +73,7 @@ static int read_input_line(char* input, size_t input_size)
 	return input[strspn(input, " \t")] != '\0';
 }
 
-static const const char* get_line_type_description(struct line line)
+static const char* get_line_type_description(struct line line)
 {
 	switch (line.type)
 	{

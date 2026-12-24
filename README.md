@@ -1,10 +1,20 @@
-# lineq-arduino
+# Line Equations - Windows and Linux
 
-Line Equations is an 8th/9th grade (US) algebra topic.  This program for Windows (console) helps demonstrate inputing different equation types, and visualizing the equations graphically.
+Line Equations is an 8th/9th grade (US) algebra topic. This console program helps demonstrate different equation types and visualize equations graphically.
 
-Rewritten in C for portability (originated as a web app).  Displays using Unicode quarter blocks, and plain text fallback is available too.
+Rewritten in C for portability (originated as a web app). On Windows, it displays using Unicode quarter blocks; on Linux, it uses a plain-text plot.
 
 Enter a reference point as `(x, y)` to plot it by itself. Fractional coordinates are supported; the plain-text plot rounds them to the nearest grid cell.
+
+## Build on Linux x64
+
+With GCC or Clang and GNU Make installed, run:
+
+```sh
+make linux-x64
+```
+
+The executable is written to `build/linux-x64/LineEquations`.
 
 See also
 
