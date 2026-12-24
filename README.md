@@ -18,6 +18,7 @@ The executable is written to `build/linux-x64/LineEquations`.
 
 See also
 
+* [blog entry](https://techwithdave.davevw.com/2026/12/parsing-and-plotting-algebraic-line.html)
 * [lineq-webapp](https://github.com/davervw/lineq-webapp)
 * [lineq-arduino](https://github.com/davervw/lineq-arduino)
 * [lineq-c64](https://github.com/davervw/lineq-c64)
